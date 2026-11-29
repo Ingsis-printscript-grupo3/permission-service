@@ -86,7 +86,9 @@ Responde con la forma de `PaginatedUsers` de la UI de la cátedra:
 
 - Cada palabra de `search` tiene que ser el principio del email, el nombre o el nickname.
 - Quien busca no aparece en los resultados (sale del `sub` del token).
-- Con menos de 2 letras devuelve una lista vacía sin consultar Auth0.
+- Sin `search` devuelve la página pedida de todos los usuarios (menos quien busca), y desde la primera
+  letra ya filtra. Es lo que pide la consigna (historia 7): elegir de un listado que se va filtrando a
+  medida que se escribe.
 - `page` arranca en 0 y `page_size` va de 1 a 50 (default 10).
 
 ## Seguridad

@@ -57,7 +57,7 @@ docker build -t permission-service .
 docker run -p 8081:8081 -e DB_URL=jdbc:postgresql://<host>:5432/permissions permission-service
 ```
 
-La imagen trae un `HEALTHCHECK` contra `/actuator/health`: en el compose se puede esperar al
+La imagen trae un `HEALTHCHECK` contra `/actuator/health/liveness`: en el compose se puede esperar al
 servicio con `condition: service_healthy`.
 
 ## Endpoints
@@ -97,7 +97,7 @@ Es un resource server: valida el JWT de Auth0 (firma, `iss`, `aud` y `exp`).
 - `/internal/**` hoy no pide token, porque solo es alcanzable en la red interna (nginx no lo expone)
   y el snippet-service todavía manda `X-User-Id`. Cuando propague el JWT, pedirlo es cambiar una
   línea en `SecurityConfig`.
-- `/actuator/health` es público.
+- `/actuator/health/**` es público.
 
 ## Variables de entorno
 

@@ -17,7 +17,9 @@ class SecurityConfig {
             csrf { disable() }
             sessionManagement { sessionCreationPolicy = SessionCreationPolicy.STATELESS }
             authorizeHttpRequests {
-                authorize("/actuator/health", permitAll)
+                // /** y no la ruta exacta: el HEALTHCHECK pega a /actuator/health/liveness y sin esto
+                // responderia 401, el contenedor nunca quedaria healthy y el deploy haria rollback
+                authorize("/actuator/health/**", permitAll)
                 // /internal/** solo es alcanzable en la red interna (nginx no lo expone). Pedir el token
                 // aca tambien queda para cuando el snippet-service lo propague: hoy manda X-User-Id
                 authorize("/internal/**", permitAll)

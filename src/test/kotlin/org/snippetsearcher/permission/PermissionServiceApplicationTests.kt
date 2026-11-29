@@ -21,4 +21,14 @@ class PermissionServiceApplicationTests(
             jsonPath("$.status") { value("UP") }
         }
     }
+
+    // es la ruta a la que apunta el HEALTHCHECK de la imagen: si el SecurityConfig dejara de
+    // dejarla pasar, el contenedor nunca quedaria healthy y el deploy haria rollback
+    @Test
+    fun `el health de liveness responde sin token`() {
+        mockMvc.get("/actuator/health/liveness").andExpect {
+            status { isOk() }
+            jsonPath("$.status") { value("UP") }
+        }
+    }
 }

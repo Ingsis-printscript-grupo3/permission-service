@@ -17,7 +17,7 @@ class Auth0UserDirectory(
         page: Int,
         pageSize: Int,
     ): UserPage {
-        val query = searchQuery(text, excludedUserId) ?: return UserPage.EMPTY
+        val query = searchQuery(text, excludedUserId)
         val response = callAuth0 { fetchUsersPage(query, page, pageSize) }
         return UserPage(response.users.map { it.toUser() }, response.total)
     }
@@ -87,20 +87,21 @@ class Auth0UserDirectory(
 
 // cada palabra tiene que ser el principio del email, el nombre o el nickname. Se sacan los caracteres
 // que la sintaxis de busqueda de Auth0 (Lucene) interpreta, asi lo que escribe el usuario no cambia
-// la consulta. null si no queda ninguna palabra para buscar
+// la consulta. Si no queda ninguna palabra, la consulta es solo "todos menos excludedUserId"
 internal fun searchQuery(
     text: String,
     excludedUserId: String,
-): String? {
+): String {
     val words =
         text
             .split(WHITESPACE)
             .map { it.replace(NOT_SEARCHABLE, "").lowercase() }
             .filter { it.isNotEmpty() }
-    if (words.isEmpty()) return null
+    val notCaller = "NOT user_id:\"${excludedUserId.replace("\"", "")}\""
+    if (words.isEmpty()) return notCaller
 
     val matches = words.joinToString(" AND ") { "(email:$it* OR name:$it* OR nickname:$it*)" }
-    return "$matches AND NOT user_id:\"${excludedUserId.replace("\"", "")}\""
+    return "$matches AND $notCaller"
 }
 
 private val WHITESPACE = Regex("\\s+")

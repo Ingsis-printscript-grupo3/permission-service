@@ -113,5 +113,9 @@ Es un resource server: valida el JWT de Auth0 (firma, `iss`, `aud` y `exp`).
 | `AUTH0_AUDIENCE` | `https://snippet-searcher-api` | el `aud` que tienen que traer los tokens |
 | `AUTH0_M2M_CLIENT_ID` / `AUTH0_M2M_CLIENT_SECRET` | sin default (secreto) | app M2M de Auth0 con `read:users` en la Management API |
 
+En el stack de Swarm, `DB_PASSWORD` y `AUTH0_M2M_CLIENT_SECRET` no son variables: llegan como Docker
+secrets, archivos en `/run/secrets/<NOMBRE>`, y Spring los lee con `configtree` (ADR-008 de infra). Si
+además existe la variable, gana la variable.
+
 Sin las credenciales M2M el servicio levanta igual y los endpoints internos andan. Solo `GET /users`
 y dar `READ` responden `503`.

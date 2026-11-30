@@ -1,6 +1,8 @@
 package org.snippetsearcher.permission.user
 
 import org.hamcrest.Matchers.containsInAnyOrder
+import org.hamcrest.Matchers.hasItem
+import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.snippetsearcher.permission.support.FakeUserDirectory
@@ -53,13 +55,26 @@ class UserControllerTest(
     }
 
     @Test
-    fun `con menos de 2 letras devuelve una lista vacia sin preguntarle a Auth0`() {
-        directory.available = false
+    fun `sin escribir nada devuelve la primera pagina de todos, menos quien busca`() {
+        mockMvc
+            .get("/users") {
+                with(jwt().jwt { it.subject("auth0|ana") })
+                param("page_size", "2")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.page") { value(0) }
+                jsonPath("$.count") { value(4) }
+                jsonPath("$.users.length()") { value(2) }
+                jsonPath("$.users[*].id") { value(not(hasItem("auth0|ana"))) }
+            }
+    }
 
-        search("m", callerId = "auth0|ana").andExpect {
+    @Test
+    fun `desde la primera letra ya filtra`() {
+        search("j", callerId = "auth0|ana").andExpect {
             status { isOk() }
-            jsonPath("$.count") { value(0) }
-            jsonPath("$.users.length()") { value(0) }
+            jsonPath("$.count") { value(1) }
+            jsonPath("$.users[0].id") { value("auth0|juan") }
         }
     }
 

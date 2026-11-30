@@ -57,7 +57,7 @@ docker build -t permission-service .
 docker run -p 8081:8081 -e DB_URL=jdbc:postgresql://<host>:5432/permissions permission-service
 ```
 
-La imagen trae un `HEALTHCHECK` contra `/actuator/health`: en el compose se puede esperar al
+La imagen trae un `HEALTHCHECK` contra `/actuator/health/liveness`: en el compose se puede esperar al
 servicio con `condition: service_healthy`.
 
 ## Endpoints
@@ -86,7 +86,9 @@ Responde con la forma de `PaginatedUsers` de la UI de la cátedra:
 
 - Cada palabra de `search` tiene que ser el principio del email, el nombre o el nickname.
 - Quien busca no aparece en los resultados (sale del `sub` del token).
-- Con menos de 2 letras devuelve una lista vacía sin consultar Auth0.
+- Sin `search` devuelve la página pedida de todos los usuarios (menos quien busca), y desde la primera
+  letra ya filtra. Es lo que pide la consigna (historia 7): elegir de un listado que se va filtrando a
+  medida que se escribe.
 - `page` arranca en 0 y `page_size` va de 1 a 50 (default 10).
 
 ## Seguridad
@@ -97,7 +99,7 @@ Es un resource server: valida el JWT de Auth0 (firma, `iss`, `aud` y `exp`).
 - `/internal/**` hoy no pide token, porque solo es alcanzable en la red interna (nginx no lo expone)
   y el snippet-service todavía manda `X-User-Id`. Cuando propague el JWT, pedirlo es cambiar una
   línea en `SecurityConfig`.
-- `/actuator/health` es público.
+- `/actuator/health/**` es público.
 
 ## Variables de entorno
 

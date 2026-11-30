@@ -22,7 +22,6 @@ import java.net.URLDecoder
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // el adaptador contra un Auth0 simulado: que pregunta, con que token y como traduce las respuestas
@@ -115,8 +114,9 @@ class Auth0UserDirectoryTest {
     }
 
     @Test
-    fun `si no queda ninguna palabra no hay consulta`() {
-        assertNull(searchQuery("*) (", "auth0|ana"))
+    fun `si no queda ninguna palabra la consulta solo excluye a quien busca`() {
+        assertEquals("NOT user_id:\"auth0|ana\"", searchQuery("*) (", "auth0|ana"))
+        assertEquals("NOT user_id:\"auth0|ana\"", searchQuery("", "auth0|ana"))
     }
 
     private fun expectToken() {

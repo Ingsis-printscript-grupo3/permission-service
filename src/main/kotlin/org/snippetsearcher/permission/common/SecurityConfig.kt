@@ -15,6 +15,9 @@ class SecurityConfig {
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
         http {
             csrf { disable() }
+            // usa lo de CorsConfig: deja pasar el OPTIONS previo, que viaja sin token, y rechaza con
+            // 403 los origenes que no estan en la lista
+            cors { }
             sessionManagement { sessionCreationPolicy = SessionCreationPolicy.STATELESS }
             authorizeHttpRequests {
                 // /** y no la ruta exacta: el HEALTHCHECK pega a /actuator/health/liveness y sin esto

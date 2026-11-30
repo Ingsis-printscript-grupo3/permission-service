@@ -18,11 +18,15 @@ class CorsConfig(
 
     override fun addCorsMappings(registry: CorsRegistry) {
         registry
+            // /** y no /users/**: asi un Origin ajeno da 403 en cualquier ruta del servicio. Incluye
+            // /internal/**, que nginx no expone y que snippet-service llama sin Origin. No incluye
+            // /actuator/**, que tiene su propio mapping (tampoco lo expone nginx)
             .addMapping("/**")
             .allowedOrigins(*origins.toTypedArray())
-            // la UI solo busca usuarios (GET /users): lo demas son endpoints internos
+            // lo unico que la UI llama es GET /users
             .allowedMethods("GET")
-            // Authorization no es un header "simple": el navegador lo pregunta antes con un OPTIONS
-            .allowedHeaders("Authorization")
+            // ninguno de los dos es "simple", asi que el navegador los pregunta antes con un OPTIONS.
+            // Content-Type tambien en los GET: el apiClient de la UI lo agrega a todo pedido
+            .allowedHeaders("Authorization", "Content-Type")
     }
 }

@@ -24,17 +24,20 @@ private const val OTHER_ORIGIN = "https://sitio-ajeno.com"
 class CorsConfigTest(
     @Autowired private val mockMvc: MockMvc,
 ) {
-    // el navegador manda este OPTIONS antes de un GET con token: si no lo aprueban, no manda el pedido de verdad
+    // Cuando la UI esta en otro origen (en local, Vite en :5173 llamando directo a :8081), el navegador
+    // manda este OPTIONS antes del GET: si no lo aprueban, no manda el pedido de verdad. Pregunta por los
+    // dos headers que agrega el apiClient de la UI, y tiene que recibir permiso para los dos
     @Test
     fun `el preflight de la UI pasa`() {
         mockMvc
             .options("/users") {
                 header(HttpHeaders.ORIGIN, UI_ORIGIN)
                 header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
-                header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "authorization")
+                header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "authorization,content-type")
             }.andExpect {
                 status { isOk() }
                 header { string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, UI_ORIGIN) }
+                header { string(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, "authorization, content-type") }
             }
     }
 

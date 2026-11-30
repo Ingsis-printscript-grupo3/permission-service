@@ -112,6 +112,7 @@ Es un resource server: valida el JWT de Auth0 (firma, `iss`, `aud` y `exp`).
 | `AUTH0_DOMAIN` | `auth0-sin-configurar.invalid` (todavía no hay tenant) | issuer del JWT y host de la Management API |
 | `AUTH0_AUDIENCE` | `https://snippet-searcher-api` | el `aud` que tienen que traer los tokens |
 | `AUTH0_M2M_CLIENT_ID` / `AUTH0_M2M_CLIENT_SECRET` | sin default (secreto) | app M2M de Auth0 con `read:users` en la Management API |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | orígenes que pueden llamar a la API desde un navegador, separados por coma. Un pedido con otro `Origin` da `403` (salvo `/actuator/**`, que tiene su propio mapping y nginx no expone). En el stack, solo `https://${DOMAIN}` (ADR-004 de infra) |
 
 En el stack de Swarm, `DB_PASSWORD` y `AUTH0_M2M_CLIENT_SECRET` no son variables: llegan como Docker
 secrets, archivos en `/run/secrets/<NOMBRE>`, y Spring los lee con `configtree` (ADR-008 de infra). Si

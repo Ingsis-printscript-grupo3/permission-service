@@ -1,6 +1,7 @@
 package org.snippetsearcher.permission.user
 
 import org.hamcrest.Matchers.containsInAnyOrder
+import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.hasItem
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.BeforeEach
@@ -98,6 +99,30 @@ class UserControllerTest(
             }.andExpect {
                 status { isBadRequest() }
                 jsonPath("$.error") { value("El parámetro 'page_size' tiene que estar entre 1 y 50") }
+            }
+    }
+
+    @Test
+    fun `una pagina negativa es un 400 que dice cual parametro esta mal`() {
+        mockMvc
+            .get("/users") {
+                with(jwt().jwt { it.subject("auth0|ana") })
+                param("page", "-1")
+            }.andExpect {
+                status { isBadRequest() }
+                jsonPath("$.error") { value(containsString("'page'")) }
+            }
+    }
+
+    @Test
+    fun `una pagina que no es un numero es un 400 que dice cual parametro esta mal`() {
+        mockMvc
+            .get("/users") {
+                with(jwt().jwt { it.subject("auth0|ana") })
+                param("page", "dos")
+            }.andExpect {
+                status { isBadRequest() }
+                jsonPath("$.error") { value(containsString("'page'")) }
             }
     }
 

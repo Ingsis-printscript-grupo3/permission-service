@@ -22,7 +22,9 @@ Levanta en el puerto `8081`. Para ver que está arriba: `GET http://localhost:80
 ./gradlew check
 ```
 
-Corre ktlint, detekt y los tests. Es lo mismo que corre el CI en cada PR contra `dev` o `prod`.
+Corre ktlint, detekt, los tests y el coverage. Es lo mismo que corre el CI en cada PR contra `dev` o `prod`.
+
+El coverage falla si las líneas o los métodos cubiertos bajan del 80 %. El reporte queda en `build/reports/jacoco/test/html/index.html`.
 
 ## Publicación de la imagen (CD)
 

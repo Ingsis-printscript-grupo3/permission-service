@@ -49,7 +49,12 @@ class Auth0UserDirectoryTest {
             .andExpect(header("Authorization", "Bearer token-1"))
             .andRespond(
                 withSuccess(
-                    """{"total":7,"users":[{"user_id":"auth0|maria","name":"María","email":"maria@example.com"}]}""",
+                    // tiene name y nickname: se muestra el name
+                    """
+                    {"total":7,"users":[
+                      {"user_id":"auth0|maria","name":"María","nickname":"mari","email":"maria@example.com"}
+                    ]}
+                    """.trimIndent(),
                     MediaType.APPLICATION_JSON,
                 ),
             )
@@ -59,6 +64,30 @@ class Auth0UserDirectoryTest {
         assertEquals(7, page.total)
         assertEquals(listOf(User("auth0|maria", "María", "maria@example.com")), page.users)
         server.verify()
+    }
+
+    // es lo que ve quien comparte en el listado: Auth0 no siempre tiene el nombre, segun como se registro cada uno
+    @Test
+    fun `un usuario sin nombre se muestra por su nickname, despues por su email y si no por su id`() {
+        expectToken()
+        server
+            .expect(requestTo(startsWith("$AUTH0/api/v2/users?")))
+            .andRespond(
+                withSuccess(
+                    """
+                    {"total":3,"users":[
+                      {"user_id":"auth0|juan","nickname":"juancito","email":"juan@example.com"},
+                      {"user_id":"auth0|lu","email":"lu@example.com"},
+                      {"user_id":"auth0|anonimo"}
+                    ]}
+                    """.trimIndent(),
+                    MediaType.APPLICATION_JSON,
+                ),
+            )
+
+        val page = directory.search("", "auth0|ana", page = 0, pageSize = 10)
+
+        assertEquals(listOf("juancito", "lu@example.com", "auth0|anonimo"), page.users.map { it.name })
     }
 
     @Test

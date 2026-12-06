@@ -1,5 +1,6 @@
 package org.snippetsearcher.permission.permission
 
+import org.slf4j.LoggerFactory
 import org.snippetsearcher.permission.user.UserDirectory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -11,6 +12,8 @@ class PermissionService(
     private val repository: PermissionRepository,
     private val users: UserDirectory,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     // si el usuario ya tenia un permiso sobre el recurso, no se crea otro: se devuelve el que habia.
     // Asi el snippet-service puede reintentar sin miedo a duplicar.
     fun grant(
@@ -26,6 +29,7 @@ class PermissionService(
         if (type == PermissionType.READ && !users.exists(userId)) throw UnknownUserException(userId)
 
         val permission = Permission(UUID.randomUUID(), resourceType, resourceId, userId, type, Instant.now())
+        log.info("permiso {} sobre {} {} para {}", type, resourceType, resourceId, userId)
         return GrantResult(repository.save(permission), created = true)
     }
 
@@ -55,6 +59,7 @@ class PermissionService(
         resourceId: String,
     ) {
         repository.deleteAllOfResource(resourceType, resourceId)
+        log.info("permisos revocados sobre {} {}", resourceType, resourceId)
     }
 }
 

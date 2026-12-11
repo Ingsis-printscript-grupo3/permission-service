@@ -7,9 +7,7 @@ import org.springframework.stereotype.Service
 class UserService(
     private val directory: UserDirectory,
 ) {
-    // la consigna (historia 7) pide elegir de un listado que se va filtrando a medida que se escribe:
-    // sin texto se devuelve la pagina pedida de todos los usuarios y desde la primera letra se filtra.
-    // Quien busca nunca aparece: no puede compartir consigo mismo
+    // Lista usuarios paginados filtrando por texto y excluyendo al usuario que consulta
     fun search(
         text: String,
         callerId: String,

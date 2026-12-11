@@ -7,8 +7,7 @@ import org.springframework.web.client.body
 import java.time.Clock
 import java.time.Instant
 
-// el token M2M (client credentials) para la Management API. Auth0 limita cuantos se piden, asi que
-// se reusa hasta que esta por vencer en vez de pedir uno por llamada
+// Cachea el token M2M de Auth0 hasta poco antes de su vencimiento para no pedir uno por request
 class Auth0ManagementToken(
     private val client: RestClient,
     private val audience: String,

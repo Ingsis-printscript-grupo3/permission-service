@@ -1,10 +1,8 @@
 package org.snippetsearcher.permission.user
 
-// de donde salen los usuarios. Hoy es Auth0, pero el resto del servicio no lo sabe: los tests usan
-// uno en memoria y cambiar de proveedor es escribir otra implementacion
+// Abstracción del directorio de usuarios (Auth0 en prod, implementación en memoria en tests)
 interface UserDirectory {
-    // los usuarios cuyo email, nombre o nickname empieza con cada palabra de text, sin excludedUserId.
-    // Si text no tiene ninguna palabra, son todos los usuarios menos excludedUserId
+    // Busca usuarios por prefijo en email, nombre o nickname excluyendo al usuario indicado
     fun search(
         text: String,
         excludedUserId: String,

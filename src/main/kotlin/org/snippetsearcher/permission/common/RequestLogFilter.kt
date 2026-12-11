@@ -7,8 +7,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
 
-// una linea por pedido atendido. Se escribe dentro del request, asi que el agente de New Relic le
-// pega el trace.id y el log queda visible desde la traza
+// Loguea una línea por request dentro del contexto de la traza (New Relic adjunta el trace.id)
 @Component
 class RequestLogFilter : OncePerRequestFilter() {
     private val log = LoggerFactory.getLogger(javaClass)

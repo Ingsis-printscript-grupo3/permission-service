@@ -85,9 +85,7 @@ class Auth0UserDirectory(
     }
 }
 
-// cada palabra tiene que ser el principio del email, el nombre o el nickname. Se sacan los caracteres
-// que la sintaxis de busqueda de Auth0 (Lucene) interpreta, asi lo que escribe el usuario no cambia
-// la consulta. Si no queda ninguna palabra, la consulta es solo "todos menos excludedUserId"
+// Arma el filtro por prefijo en email, name o nickname sanitizando operadores de Lucene
 internal fun searchQuery(
     text: String,
     excludedUserId: String,

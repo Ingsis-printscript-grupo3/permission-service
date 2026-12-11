@@ -8,8 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
-// publico: lo llama la UI (a traves de nginx) mientras el owner escribe con quien compartir.
-// La respuesta tiene la forma de PaginatedUsers de la UI de la catedra, asi el adaptador no traduce nada
+// Endpoint público consumido por la UI al buscar usuarios; respeta el formato PaginatedUsers
 @RestController
 @RequestMapping("/users")
 class UserController(

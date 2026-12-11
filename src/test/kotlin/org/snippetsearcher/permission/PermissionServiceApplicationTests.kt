@@ -22,8 +22,7 @@ class PermissionServiceApplicationTests(
         }
     }
 
-    // es la ruta a la que apunta el HEALTHCHECK de la imagen: si el SecurityConfig dejara de
-    // dejarla pasar, el contenedor nunca quedaria healthy y el deploy haria rollback
+    // Ruta usada por el HEALTHCHECK del contenedor; debe responder sin autenticación
     @Test
     fun `el health de liveness responde sin token`() {
         mockMvc.get("/actuator/health/liveness").andExpect {

@@ -33,9 +33,7 @@ dependencies {
     // el esquema de la base lo arma Flyway con las migraciones de db/migration, no Hibernate
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
-    // RestClient para hablar con la Management API de Auth0
     implementation("org.springframework.boot:spring-boot-starter-restclient")
-    // valida el JWT de Auth0 que manda la UI (firma, iss, aud y exp)
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("tools.jackson.module:jackson-module-kotlin")
@@ -59,7 +57,6 @@ tasks.withType<Test> {
     useJUnitPlatform()
 }
 
-// cada corrida de los tests deja el reporte de coverage en build/reports/jacoco/test/html/index.html
 tasks.test {
     finalizedBy(tasks.jacocoTestReport)
 }
@@ -71,9 +68,7 @@ tasks.jacocoTestReport {
     }
 }
 
-// check falla si las lineas, los metodos o las ramas cubiertas bajan del 80%. Lineas y metodos son los que pide
-// la catedra; ramas, porque es el contador que dice si se probaron los dos caminos de cada if. Van como limites
-// separados: un solo numero (el default mide instrucciones) podria tapar a uno por debajo
+// Exige al menos 80% de coverage en líneas, métodos y ramas
 tasks.jacocoTestCoverageVerification {
     dependsOn(tasks.test)
     violationRules {
@@ -98,7 +93,7 @@ tasks.check {
     dependsOn(tasks.jacocoTestCoverageVerification)
 }
 
-// el ktlint que trae el plugin por defecto (1.0.1) no entiende el compilador de Kotlin 2.3
+// ktlint 1.7.1 requerido para soportar Kotlin 2.3
 ktlint {
     version.set("1.7.1")
 }
@@ -108,7 +103,7 @@ detekt {
     buildUponDefaultConfig = true
 }
 
-// spring le impone su version de Kotlin a detekt
+// Alinea la versión de Kotlin que usa detekt con la soportada por el plugin
 configurations.matching { it.name == "detekt" }.all {
     resolutionStrategy.eachDependency {
         if (requested.group == "org.jetbrains.kotlin") {

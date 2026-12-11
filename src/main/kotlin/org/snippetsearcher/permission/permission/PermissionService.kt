@@ -14,8 +14,7 @@ class PermissionService(
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    // si el usuario ya tenia un permiso sobre el recurso, no se crea otro: se devuelve el que habia.
-    // Asi el snippet-service puede reintentar sin miedo a duplicar.
+    // Idempotente: si el usuario ya tiene permiso sobre el recurso, devuelve el existente
     fun grant(
         resourceType: String,
         resourceId: String,
@@ -79,8 +78,7 @@ enum class Access {
     NONE,
 }
 
-// que recursos se piden en el listado. Se nombran desde el usuario (los mios, los que me
-// compartieron) y no con OWNER/READ, para que el permission-service decida que permiso es cada uno
+// Filtro de relación del usuario con el recurso para listar permisos
 enum class Relation(
     val types: Set<PermissionType>,
 ) {

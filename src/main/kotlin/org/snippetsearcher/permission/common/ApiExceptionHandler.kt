@@ -16,8 +16,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 class ApiExceptionHandler {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    // 422 y no 400: el pedido esta bien armado, pero el usuario no existe. Asi el snippet-service
-    // lo distingue de un error suyo al armar el pedido
+    // 422 para distinguir un usuario inexistente de un request mal formado (400)
     @ExceptionHandler(UnknownUserException::class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT)
     fun unknownUser(e: UnknownUserException): ErrorResponse = ErrorResponse(e.message ?: "El usuario no existe")
